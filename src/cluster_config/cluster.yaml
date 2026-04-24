@@ -14,11 +14,14 @@ nodes:
         model: Qwen3.5-27B-UD-IQ3_XXS.gguf
         timeout_seconds: 15.0
         connect_timeout_seconds: 5.0
+        # Use host IP for Docker container to reach host services
+        internal_url: http://10.0.0.13:8080
       - name: embed
         port: 8081
         type: llama-server
         health_endpoint: /v1/models
         model: nomic-embed-text-v1.5.Q4_K_M.gguf
+        internal_url: http://10.0.0.13:8081
       - name: lightrag
         port: 9621
         type: lightrag
@@ -26,6 +29,7 @@ nodes:
         busy_endpoint: /documents/pipeline_status
         timeout_seconds: 10.0
         connect_timeout_seconds: 3.0
+        internal_url: http://10.0.0.13:9621
       - name: qwen-tts
         port: 8000
         type: qwen-tts-service
@@ -36,6 +40,7 @@ nodes:
           - /api/script/styles
         timeout_seconds: 300.0
         connect_timeout_seconds: 10.0
+        internal_url: http://10.0.0.13:8000
   pi0:
     ip: 10.0.0.24
     hostname: pi0
