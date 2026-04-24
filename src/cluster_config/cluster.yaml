@@ -1,0 +1,80 @@
+nodes:
+  ragserver:
+    ip: 10.0.0.13
+    hostname: ragserver
+    aliases:
+      - llm
+      - lightrag
+      - tts
+    services:
+      - name: llm
+        port: 8080
+        type: llama-server
+        health_endpoint: /v1/models
+        model: Qwen3.5-27B-UD-IQ3_XXS.gguf
+        timeout_seconds: 15.0
+        connect_timeout_seconds: 5.0
+      - name: embed
+        port: 8081
+        type: llama-server
+        health_endpoint: /v1/models
+        model: nomic-embed-text-v1.5.Q4_K_M.gguf
+      - name: lightrag
+        port: 9621
+        type: lightrag
+        health_endpoint: /health
+        busy_endpoint: /documents/pipeline_status
+        timeout_seconds: 10.0
+        connect_timeout_seconds: 3.0
+      - name: qwen-tts
+        port: 8000
+        type: qwen-tts-service
+        health_endpoint: /health
+        api_endpoints:
+          - /api/script/generate
+          - /api/podcast/generate
+          - /api/script/styles
+        timeout_seconds: 300.0
+        connect_timeout_seconds: 10.0
+  pi0:
+    ip: 10.0.0.24
+    hostname: pi0
+    aliases:
+      - dashboard
+    services:
+      - name: plan-viewer
+        port: 8199
+        type: http
+        health_endpoint: /
+  pi1:
+    ip: 10.0.0.7
+    hostname: pi1
+    aliases:
+      - research
+    services:
+      - name: research-pipeline
+        port: 22
+        type: ssh
+  jetson:
+    ip: 10.0.0.20
+    hostname: jetson
+    aliases:
+      - orchestrator
+      - router
+    services:
+      - name: tool-router
+        port: 8100
+        type: http
+        health_endpoint: /health
+      - name: cluster-orchestrator
+        port: 8200
+        type: http
+        health_endpoint: /health
+
+hosts_marker: "# >>> cluster-orchestrator >>>"
+# Everything between the markers gets replaced on sync.
+# Format: IP  hostname  alias1  alias2  ...
+# Managed by cluster-orchestrator — do not edit between markers.
+
+poll_interval_seconds: 30
+llm_query_timeout: 30
